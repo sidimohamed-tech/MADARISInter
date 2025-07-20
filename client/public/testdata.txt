@@ -1,0 +1,5 @@
+Code	Designation	Casier	Stock0	Stock1	Appro	Image
+27.29	Agrapheuse table YZW.601 24/6	a01	0	0	127	27.29.png
+3.324	Histoire de Mohamed - Histoire des prophètes pour enfants	a02	0	0	25	3.324.png
+M14	 table YZW.601 24/6	a01	0	0	12   	M14.png
+1.1	 step YZW.601 24/6	a03	0	0	12   	1.1.jpg

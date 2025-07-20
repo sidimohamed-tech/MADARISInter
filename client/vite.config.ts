@@ -1,10 +1,21 @@
-import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
 
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react()],
   server: {
-    port: 3000,
+    proxy: {
+      // Redirige les requêtes /api vers votre serveur sur le port 3000
+      '/api': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
+      },
+      // Redirige les requêtes /4DCGI vers votre autre serveur
+      '/4DCGI': {
+        target: 'http://192.168.100.3:8090',
+        changeOrigin: true,
+      },
+    },
   },
-});
+})

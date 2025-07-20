@@ -1,0 +1,13 @@
+reference,image,designation,stock0,stock1
+44.1,./images/44.1.jpg,Cahier,10,5
+44.2,./images/44.2.png,Stylo,3,8
+44.3,./images/44.3.jpg,Gomme,15,0
+44.4,./images/44.4.png,Règle,7,12
+44.5,https://i.enfant.com/1800x0/smart/2019/11/26/399-les-secrets-des-crayons-de-couleur.gif,Crayon,20,10
+44.6,https://tse2.mm.bing.net/th/id/OIP.H21o0gvtpLvBTY1hyDN5kgHaGX?r=0&rs=1&pid=ImgDetMain&o=7&rm=3,Trousse,5,3
+44.7,https://th.bing.com/th/id/R.19ba22a698d868426236f804d8ac9b95?rik=4A1sBGpdUORUYA&pid=ImgRaw&r=0,Folio,8,6
+44.8,https://tse3.mm.bing.net/th/id/OIP.LtEk7IMROn6wj2ZP0cljqQHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3,Classeur,4,2
+44.9,https://th.bing.com/th/id/R.c176a065e1fc9e5b61ad479d9dc78254?rik=D8P4C9x97K%2fUxQ&riu=http%3a%2f%2fwww.toutembal.fr%2fclient%2fgfx%2fphotos%2fproduit%2fMarqueur_permanent_bic_2000_799.jpg&ehk=Ms5%2beMfj2vpN0yT%2f%2fwUaR4GxaG6YSpDYvze8RsTOb7E%3d&risl=&pid=ImgRaw&r=0,Marqueur,6,9
+44.10,https://th.bing.com/th/id/R.34d8399cbeb30e97655c4131b03e5e39?rik=a6w4u5zoNwPd%2fw&riu=http%3a%2f%2fwww.thebluediamondgallery.com%2fwooden-tile%2fimages%2fagenda.jpg&ehk=lbVejcsB2nyJzlZtmWhCYrDaM4vFCBhEuqzzrPNZT5k%3d&risl=&pid=ImgRaw&r=0,Agenda,12,4
+44.11,https://tse3.mm.bing.net/th/id/OIP.eq3kJYhI6n_gbLdgx5Pn_AHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3,Post-it,9,11
+44.12,https://tse2.mm.bing.net/th/id/OIP.RbnEuZCHsbc5petcHi5ImAHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3,Pochette,14,7

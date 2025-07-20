@@ -20,22 +20,18 @@ const app = express();
 
 import cors from "cors";
 
-if (process.env.CLIENT_URL != null) {
-  app.use(cors({ origin: [process.env.CLIENT_URL] }));
-}
+// La liste des origines autorisées à accéder au serveur.
+// Vous pouvez ajouter vos propres origines à cette liste.
+const allowedOrigins = [process.env.CLIENT_URL, "http://localhost:5173"].filter(
+  (origin) => origin != null,
+) as string[];
 
-// If you need to allow extra origins, you can add something like this:
-
-/*
 app.use(
   cors({
-    origin: ["http://mysite.com", "http://another-domain.com"],
+    origin: allowedOrigins,
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
   }),
 );
-*/
-
-// With ["http://mysite.com", "http://another-domain.com"]
-// to be replaced with an array of your trusted origins
 
 /* ************************************************************************* */
 
@@ -52,9 +48,9 @@ app.use(
 
 // Uncomment one or more of these options depending on the format of the data sent by your client:
 
-// app.use(express.json());
+app.use(express.json());
 // app.use(express.urlencoded());
-// app.use(express.text());
+app.use(express.text());
 // app.use(express.raw());
 
 /* ************************************************************************* */

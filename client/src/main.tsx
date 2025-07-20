@@ -7,7 +7,13 @@ import { RouterProvider, createBrowserRouter } from "react-router";
 
 // Import the main app component
 import App from "./App";
-
+import Home from "./pages/Home";
+import Affichage from "./pages/Affichage";
+import LivCom from "./pages/LivCom";
+import Appro from "./pages/Appro";
+import Traités from "./pages/Traités";
+import Rupture from "./pages/Rupture";
+import ApproDepôts from "./pages/ApproDepôts";
 // Import additional components for new routes
 // Try creating these components in the "pages" folder
 
@@ -20,10 +26,38 @@ import App from "./App";
 // You can add more routes as you build out your app!
 const router = createBrowserRouter([
   {
-    path: "/", // The root path
-    element: <App />, // Renders the App component for the home page
+    element: <App />,
+    children: [
+      {
+        path: "/",
+        element: <Home />,
+      },
+      {
+        path: "/affichage",
+        element: <Affichage />,
+      },
+      {
+        path: "/livCom",
+        element: <LivCom />,
+      },
+      {
+        path: "/appro",
+        element: <Appro />,
+      },
+      {
+        path: "/traités",
+        element: <Traités />,
+      },
+      {
+        path: "/rupture",
+        element: <Rupture />,
+      },
+      {
+        path: "/approdepôts",
+        element: <ApproDepôts />,
+      },
+    ],
   },
-  // Try adding a new route! For example, "/about" with an About component
 ]);
 
 /* ************************************************************************* */
@@ -35,11 +69,7 @@ if (rootElement == null) {
 }
 
 // Render the app inside the root element
-createRoot(rootElement).render(
-  <StrictMode>
-    <RouterProvider router={router} />
-  </StrictMode>,
-);
+createRoot(rootElement).render(<RouterProvider router={router} />);
 
 /**
  * Helpful Notes:
