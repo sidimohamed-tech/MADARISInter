@@ -12,7 +12,8 @@ import approActions from "./modules/approActions";
 router.get("/api/items", itemActions.browse);
 router.get("/api/items/:id", itemActions.read);
 router.post("/api/items", itemActions.add);
-router.get("/api/appro",approActions.fetchData);
+router.get("/api/appro", approActions.fetchData);
+router.post("/api/save-reports", approActions.saveReports);
 
 /* ************************************************************************* */
 

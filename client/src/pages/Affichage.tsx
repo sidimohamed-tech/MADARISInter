@@ -100,39 +100,77 @@ function Affichage() {
     });
   };
 
-  // Fonction pour exporter le localStorage vers des fichiers texte
-  const handleExportToFiles = () => {
-    const keys = [
-      "casierValues",
-      "Nstk0",
-      "stk1Values",
-      "approValues",
-      "depôtValues",
-      "ruptureValues",
-      "partielValues",
-    ];
-
-    keys.forEach((key) => {
-      const data = localStorage.getItem(key);
-      if (data) {
-        // Créer un Blob (fichier texte)
-        const blob = new Blob([data], { type: "text/plain" });
-        const url = URL.createObjectURL(blob);
-
-        // Créer un lien de téléchargement
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `${key}.txt`;
-        document.body.appendChild(a);
-        a.click();
-
-        // Nettoyer
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+  // Fonction pour sauvegarder dans le dossier rapport
+  const handleExportToFiles = async () => {
+    try {
+      if (localStorage.length === 0) {
+        alert("Aucune donnée à exporter !");
+        return;
       }
-    });
+      const userName = prompt("Veuillez entrer votre nom :");
 
-    alert("Export terminé ! Les fichiers ont été générés.");
+      const keys = [
+        "Ncasier",
+        "Nstk0",
+        "Nstk1",
+        "appro",
+        "depôt",
+        "rupture",
+        "partiel",
+      ];
+
+      const today = new Date();
+      const dateStr = `${today.getFullYear()}-${(today.getMonth() + 1)
+        .toString()
+        .padStart(2, "0")}-${today.getDate().toString().padStart(2, "0")}`;
+      const timeStr = `${today.getHours().toString().padStart(2, "0")}-${today
+        .getMinutes()
+        .toString()
+        .padStart(2, "0")}`;
+
+      // Créer un objet avec toutes les données
+      const allData = {
+        metadata: {
+          exportDate: new Date().toISOString(),
+          appVersion: "1.0",
+        },
+        data: {} as Record<string, string>,
+      };
+
+      for (const key of keys) {
+        const data = localStorage.getItem(key);
+
+        if (data) {
+          allData.data[key] = `${key} par ${userName}: ${data}`;
+        }
+      }
+
+      // Envoyer les données au serveur pour sauvegarde
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/api/save-reports`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            data: allData,
+            dateStr,
+            timeStr,
+          }),
+        }
+      );
+
+      if (response.ok) {
+        alert("Rapports sauvegardés avec succès !");
+        localStorage.clear();
+      } else {
+        throw new Error("Erreur lors de la sauvegarde");
+      }
+    } catch (error) {
+      console.error("Erreur:", error);
+      alert("Une erreur est survenue lors de la sauvegarde");
+    }
   };
 
   useEffect(() => {
@@ -158,10 +196,8 @@ function Affichage() {
     getData();
   }, []);
 
-  // Fonction à appeler quand "Rupture" est coché
   const handleRuptureAction = async (productCode: string) => {
     try {
-      console.log(`Action rupture pour ${productCode}`);
       const response = await fetch("/api/rupture", {
         method: "POST",
         headers: {
@@ -170,16 +206,13 @@ function Affichage() {
         body: JSON.stringify({ productCode }),
       });
       const result = await response.json();
-      console.log("Résultat rupture:", result);
     } catch (error) {
       console.error("Erreur:", error);
     }
   };
 
-  // Fonction à appeler quand "Appro Dépôts" est coché
   const handleApproDepotAction = async (productCode: string) => {
     try {
-      console.log(`Action appro dépôt pour ${productCode}`);
       const response = await fetch("/api/appro-depot", {
         method: "POST",
         headers: {
@@ -188,7 +221,6 @@ function Affichage() {
         body: JSON.stringify({ productCode }),
       });
       const result = await response.json();
-      console.log("Résultat appro dépôt:", result);
     } catch (error) {
       console.error("Erreur:", error);
     }
@@ -231,6 +263,7 @@ function Affichage() {
       {/* Bouton Valider pour exporter les données */}
       <div style={{ textAlign: "center", margin: "20px 0" }}>
         <button
+          type="button"
           onClick={handleExportToFiles}
           style={{
             padding: "10px 20px",
@@ -345,7 +378,7 @@ function Affichage() {
 
               <div className="right">
                 <img
-                  src={`../../public/images/ImagesRIMSoft/${product.imagesUrl}`}
+                  src={`../../public/images/ImagesRIMSoft/1/${product.imagesUrl}`}
                   alt="product"
                   className="product-image"
                 />

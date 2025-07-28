@@ -1,0 +1,9 @@
+code	designation	casier	stock0	stock1	appro	imagesUrl
+1.23	Clé USB 64Go	A23	45	22	10	1.23.png
+1.24	Disque SSD 500Go	B24	32	16	8	1.24.png
+1.25	Casque Bluetooth	C25	28	14	7	1.25.png
+1.26	Souris Ergonomique	D26	50	25	12	1.26.png
+1.27	Clavier Rétroéclairé	E27	38	19	9	1.27.png
+1.28	Webcam 4K	F28	21	10	5	1.28.png
+1.29	Hub USB-C	G29	65	32	15	1.29.png
+1.30	Chargeur Rapide	H30	42	21	11	1.30.png
