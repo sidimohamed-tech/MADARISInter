@@ -1,12 +1,20 @@
 import { Link } from "react-router";
-
+import "./Home.css";
 function Home() {
   return (
     <div className="home-container">
-      <h1>Welcome to MadarisInter</h1>
-      <p>
-        Your ultimate solution for managing product inventory and approvals.
-      </p>
+      <div className="wave-container">
+        <h1 className="wave-text">
+          <span>M</span>
+          <span>A</span>
+          <span>D</span>
+          <span>A</span>
+          <span>R</span>
+          <span>I</span>
+          <span>S</span>
+        </h1>
+      </div>
+
       <div className="home-links">
         <Link to={"/affichage"} className="home-link-button">
           en cours

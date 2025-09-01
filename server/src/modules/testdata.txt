@@ -7,3 +7,7 @@ code	designation	casier	stock0	stock1	appro	imagesUrl
 1.28	Webcam 4K	F28	21	10	5	1.28.png
 1.29	Hub USB-C	G29	65	32	15	1.29.png
 1.30	Chargeur Rapide	H30	42	21	11	1.30.png
+ABC-abc-1234	ordinateur	H20	10	15	20	1.32.png1.2	TT	OO	1	2	3	1.2.png
+100.100	carte graphique	H01	1	2	3	100.100.png
+25.25	THEIRE	H02	1	2	3	25.25.png
+1.101	maquette	H03	1	2	3	1.101.png

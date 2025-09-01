@@ -26,8 +26,6 @@ function Appro() {
     };
     getData();
   }, []);
-  console.log("Text:", text);
-  console.log(text[1]);
 
   return (
     // <div>

@@ -28,7 +28,7 @@ const allowedOrigins = [process.env.CLIENT_URL, "http://localhost:5173"].filter(
 
 app.use(
   cors({
-    origin: allowedOrigins,
+    origin: "*",
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
   }),
 );
@@ -48,7 +48,7 @@ app.use(
 
 // Uncomment one or more of these options depending on the format of the data sent by your client:
 
-app.use(express.json());
+app.use(express.json({ limit: "10mb" }));
 // app.use(express.urlencoded());
 app.use(express.text());
 // app.use(express.raw());
@@ -117,5 +117,9 @@ const logErrors: ErrorRequestHandler = (err, req, res, next) => {
 app.use(logErrors);
 
 /* ************************************************************************* */
+
+app.listen(3310, "0.0.0.0", () => {
+  console.log("Server is running on http://localhost:3310");
+});
 
 export default app;

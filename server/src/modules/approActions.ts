@@ -50,26 +50,13 @@ const parseData = (data: string): Product[] => {
  */
 const saveReports = async (req: Request, res: Response) => {
   try {
-    const { data, dateStr, timeStr } = req.body;
-    console.log("corps de requete", req.body);
+    const { fileName, content } = req.body;
 
     const reportsDir = path.join(__dirname, "../client/public/rapport");
-
-    // Créer le dossier s'il n'existe pas
     await fs.mkdir(reportsDir, { recursive: true });
 
-    // Sauvegarder chaque clé dans un fichier séparé
-    for (const [key, value] of Object.entries(data.data)) {
-      const fileName = `${key}_${dateStr}_${timeStr}.txt`;
-      await fs.writeFile(path.join(reportsDir, fileName), value as string);
-    }
-
-    // Sauvegarder le fichier JSON complet
-    const completeFileName = `rapport_complet_${dateStr}_${timeStr}.json`;
-    await fs.writeFile(
-      path.join(reportsDir, completeFileName),
-      JSON.stringify(data, null, 2),
-    );
+    // Sauvegarde le rapport dans un fichier
+    await fs.writeFile(path.join(reportsDir, fileName), content);
 
     res.status(200).json({ success: true });
   } catch (error) {

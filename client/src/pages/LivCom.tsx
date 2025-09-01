@@ -3,7 +3,6 @@ import { useOutletContext } from "react-router";
 
 function LivCom() {
   const { LivCom, setLivCom } = useOutletContext();
-  console.log(LivCom);
 
   return (
     <div>

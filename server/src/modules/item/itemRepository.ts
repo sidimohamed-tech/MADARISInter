@@ -4,7 +4,13 @@ import type { Result, Rows } from "../../../database/client";
 
 type Item = {
   id: number;
-  title: string;
+  code: string;
+  designation: string;
+  casier: string;
+  stock0: number;
+  stock1: number;
+  appro: number;
+  image: string;
   user_id: number;
 };
 
@@ -12,14 +18,14 @@ class ItemRepository {
   // The C of CRUD - Create operation
 
   async create(item: Omit<Item, "id">) {
-    // Execute the SQL INSERT query to add a new item to the "item" table
-    const [result] = await databaseClient.query<Result>(
-      "insert into item (title, user_id) values (?, ?)",
-      [item.title, item.user_id],
-    );
-
-    // Return the ID of the newly inserted item
-    return result.insertId;
+      // Execute the SQL INSERT query to add a new item to la table "item" avec tous les champs
+      const [result] = await databaseClient.query<Result>(
+        `insert into item (code, designation, casier, stock0, stock1, appro, image, user_id)
+         values (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [item.code, item.designation, item.casier, item.stock0, item.stock1, item.appro, item.image, item.user_id],
+      );
+      // Retourne l'ID du nouvel item
+      return result.insertId;
   }
 
   // The Rs of CRUD - Read operations

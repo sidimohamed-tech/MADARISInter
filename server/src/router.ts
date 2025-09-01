@@ -9,6 +9,8 @@ const router = express.Router();
 // Define item-related routes
 import itemActions from "./modules/item/itemActions";
 import approActions from "./modules/approActions";
+import imagesAction from "./modules/Images/imageAction";
+router.post("/api/add-product", imagesAction.addProduct);
 router.get("/api/items", itemActions.browse);
 router.get("/api/items/:id", itemActions.read);
 router.post("/api/items", itemActions.add);

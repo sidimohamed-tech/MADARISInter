@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { RouterProvider, createBrowserRouter } from "react-router";
 
 /* ************************************************************************* */
+import "./styles/global.css";
 
 // Import the main app component
 import App from "./App";
@@ -14,6 +15,7 @@ import Appro from "./pages/Appro";
 import Traités from "./pages/Traités";
 import Rupture from "./pages/Rupture";
 import ApproDepôts from "./pages/ApproDepôts";
+import ProductCapture from "./pages/ProductCapture";
 // Import additional components for new routes
 // Try creating these components in the "pages" folder
 
@@ -55,6 +57,10 @@ const router = createBrowserRouter([
       {
         path: "/approdepôts",
         element: <ApproDepôts />,
+      },
+      {
+        path: "/product-capture",
+        element: <ProductCapture />,
       },
     ],
   },
