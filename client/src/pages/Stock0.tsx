@@ -1,9 +1,12 @@
-// App.tsx
+// Stock0Page.tsx
 import React, { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import "./Stk0.css";
 import BarcodeScan from "../components/Barcode";
 import { BackHomeButton } from "../components/BackHomeButton";
+import { addToCart, cartCount } from "../utils/cart"; // NEW
+import { Link } from "react-router-dom"; // NEW
+
 interface item {
   code: string;
   designation: string;
@@ -13,15 +16,17 @@ interface item {
   appro: string;
   imagesUrl: string;
 }
+
 function Stock0Page() {
-  const [code, setCode] = useState("41.1");
+  const [code, setCode] = useState("");
   const [rupDepot, setRupDepot] = useState(true);
   const [retVte, setRetVte] = useState(true);
 
   const [products, setProducts] = useState<item[]>([]);
   const [result, setResult] = useState<item | null>(null);
 
-  // Supprimé l'état 'item' et la fonction clearItem car inutilisés ou incorrects
+  // Compteur panier pour badge UI
+  const [count, setCount] = useState<number>(cartCount()); // NEW
 
   const keypadRows = [
     ["0", "1", "2"],
@@ -29,6 +34,7 @@ function Stock0Page() {
     ["6", "7", "8"],
     ["9", "#", "."],
   ];
+
   useEffect(() => {
     const getData = async () => {
       try {
@@ -36,9 +42,7 @@ function Stock0Page() {
           `${import.meta.env.VITE_API_URL}/api/appro`,
           {
             method: "GET",
-            headers: {
-              "content-type": "application/json",
-            },
+            headers: { "content-type": "application/json" },
           }
         );
         if (result.ok) {
@@ -51,7 +55,8 @@ function Stock0Page() {
       }
     };
     getData();
-  }, []); // 'products' n'est pas une dépendance ici, on logge myData
+  }, []);
+
   function addDigit(d: string) {
     setCode((c) => (c + d).slice(0, 8));
   }
@@ -60,28 +65,53 @@ function Stock0Page() {
     setCode("");
   }
 
-  function clearItem() {
-    setItem({
-      designation: "",
-      price: "",
-      stk0: "",
-      stk1: "",
-      casier: "",
-      depot: "",
-      ddestk0: "",
-      image: "",
-    });
-  }
+  // ⚠️ Tu avais une fonction clearItem qui manipulait un state inexistant → supprimée
+
   const handleSearch = () => {
-    // on cherche l’objet qui correspond exactement au code saisi
     const found = products.find((item) => item.code === code.trim());
     setResult(found || null);
   };
+
   return (
     <div className="screen">
       <BackHomeButton />
+
+      {/* Barre d'actions: bouton Panier */}
+      <div
+        className="actionsBar"
+        style={{
+          display: "flex",
+          gap: 12,
+          alignItems: "center",
+          marginBottom: 8,
+        }}
+      >
+        <Link to="/cart" className="cartBtn" style={{ position: "relative" }}>
+          🧺 Panier
+          {count > 0 && (
+            <span
+              style={{
+                position: "absolute",
+                top: -6,
+                right: -10,
+                background: "#ef4444",
+                color: "white",
+                borderRadius: 999,
+                padding: "0 6px",
+                fontSize: 12,
+                lineHeight: "18px",
+                minWidth: 18,
+                textAlign: "center",
+              }}
+            >
+              {count}
+            </span>
+          )}
+        </Link>
+      </div>
+
       <div className="app">
-        {/* Top row: label+input+status + keypad (responsive) */}
+        {/* Top row: label+input+status + keypad */}
         <div className="top">
           <div className="codeBlock">
             <span className="codeLabel">Code</span>
@@ -108,8 +138,6 @@ function Stock0Page() {
           <div className="keypad" aria-label="Clavier numérique">
             {keypadRows.map((row) => (
               <div className="keyRow" key={row.join("")}>
-                {" "}
-                {/* clé unique par ligne */}
                 {row.map((k) => (
                   <button
                     key={k}
@@ -166,7 +194,8 @@ function Stock0Page() {
                       if (key === "appro" && result) {
                         const newValue = e.target.value;
                         setResult({ ...result, [key]: newValue });
-                        // Récupère l'existant
+
+                        // Mise à jour du stockage appro existant
                         const all = localStorage.getItem("ddestk0") || "";
                         const pairs = all
                           .split("/")
@@ -175,14 +204,11 @@ function Stock0Page() {
                             const [c, v] = p.split(";");
                             return { c, v };
                           });
-                        // Met à jour ou ajoute le code courant
+
                         const idx = pairs.findIndex((p) => p.c === result.code);
-                        if (idx >= 0) {
-                          pairs[idx].v = newValue;
-                        } else {
-                          pairs.push({ c: result.code, v: newValue });
-                        }
-                        // Reconstruit la chaîne et stocke
+                        if (idx >= 0) pairs[idx].v = newValue;
+                        else pairs.push({ c: result.code, v: newValue });
+
                         const newAll = pairs
                           .map((p) => `${p.c};${p.v}`)
                           .join("/");
@@ -199,76 +225,80 @@ function Stock0Page() {
             </div>
           </div>
 
-          <div className="checks">
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={rupDepot}
-                onChange={(e) => setRupDepot(e.target.checked)}
-              />
-              <span>RupDépôt</span>
-            </label>
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={retVte}
-                onChange={(e) => setRetVte(e.target.checked)}
-              />
-              <span>RetVte</span>
-            </label>
+          {/* NEW: bouton Ajouter au panier */}
+          <div
+            className="actions"
+            style={{ display: "flex", gap: 8, flexWrap: "wrap" }}
+          >
+            <button
+              type="button"
+              disabled={!result}
+              onClick={() => {
+                if (!result) return;
+                addToCart({
+                  code: result.code,
+                  designation: result.designation,
+                  qty: 1,
+                  casier: result.casier,
+                  stock0: result.stock0,
+                  stock1: result.stock1,
+                  appro: result.appro,
+                  imagesUrl: result.imagesUrl,
+                });
+                setCount(cartCount());
+              }}
+              className="newBtn"
+              title="Ajouter 1 au panier"
+            >
+              Ajouter au panier
+            </button>
+
+            {/* Bouton existant de sauvegarde “appro” conservé */}
+            <button
+              type="button"
+              onClick={async () => {
+                const initials = prompt("Veuillez entrer vos initiales :");
+                if (!initials) return;
+
+                const approValue = localStorage.getItem("ddestk0");
+                if (!approValue) {
+                  alert("Aucune donnée à enregistrer.");
+                  return;
+                }
+
+                const now = new Date();
+                const pad = (n: number) => n.toString().padStart(2, "0");
+                const fileName = `ddestk0_${now.getFullYear()}-${pad(
+                  now.getMonth() + 1
+                )}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(
+                  now.getMinutes()
+                )}.txt`;
+
+                const rapport = `APPRO par ${initials} : ${approValue}`;
+
+                await fetch(
+                  `${import.meta.env.VITE_API_URL}/api/save-reports`,
+                  {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ fileName, content: rapport }),
+                  }
+                );
+
+                localStorage.removeItem("ddestk0");
+                alert("Rapport enregistré et localStorage vidé !");
+              }}
+              className="newBtn"
+            >
+              Enregistrer le rapport
+            </button>
           </div>
         </div>
-
-        <div className="actions">
-          <button
-            type="button"
-            onClick={async () => {
-              const initials = prompt("Veuillez entrer vos initiales :");
-              if (!initials) return;
-
-              const approValue = localStorage.getItem("ddestk0");
-              if (!approValue) {
-                alert("Aucune donnée à enregistrer.");
-                return;
-              }
-
-              // Format du rapport
-              const rapport = `APPRO par ${initials} : ${approValue}`;
-
-              // Nom du fichier
-              const now = new Date();
-              const pad = (n: number) => n.toString().padStart(2, "0");
-              const fileName = `ddestk0_${now.getFullYear()}-${pad(
-                now.getMonth() + 1
-              )}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(
-                now.getMinutes()
-              )}.txt`;
-
-              // Envoi au backend
-              await fetch(`${import.meta.env.VITE_API_URL}/api/save-reports`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  fileName,
-                  content: rapport,
-                }),
-              });
-
-              // Vide le localStorage
-              localStorage.removeItem("ddestk0");
-
-              alert("Rapport enregistré et localStorage vidé !");
-            }}
-            className="newBtn"
-          >
-            Enregistrer le rapport
-          </button>
-        </div>
       </div>
+
       <BarcodeScan
         onScan={(scannedCode) => {
           setCode(scannedCode);
-          // Lance la recherche automatiquement
           const found = products.find(
             (item) => item.code === scannedCode.trim()
           );
@@ -278,4 +308,5 @@ function Stock0Page() {
     </div>
   );
 }
+
 export default Stock0Page;

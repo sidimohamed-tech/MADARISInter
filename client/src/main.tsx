@@ -15,6 +15,7 @@ import Stock0Page from "./pages/Stock0";
 import ProductAdd from "./pages/ProductAdd";
 import LecteurBankily from "./pages/LecteurBankily";
 import RemoveBg from "./pages/RemoveBg";
+import CartPage from "./pages/CartPage";
 // Import additional components for new routes
 // Try creating these components in the "pages" folder
 
@@ -58,6 +59,10 @@ const router = createBrowserRouter([
       {
         path: "/remove-bg",
         element: <RemoveBg />,
+      },
+      {
+        path: "/cart",
+        element: <CartPage />,
       },
     ],
   },
