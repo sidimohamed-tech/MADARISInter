@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import "./Stk0.css";
 import BarcodeScan from "../components/Barcode";
+import { BackHomeButton } from "../components/BackHomeButton";
 interface item {
   code: string;
   designation: string;
@@ -12,7 +13,7 @@ interface item {
   appro: string;
   imagesUrl: string;
 }
-function StockLookupApp() {
+function Stock0Page() {
   const [code, setCode] = useState("41.1");
   const [rupDepot, setRupDepot] = useState(true);
   const [retVte, setRetVte] = useState(true);
@@ -20,17 +21,7 @@ function StockLookupApp() {
   const [products, setProducts] = useState<item[]>([]);
   const [result, setResult] = useState<item | null>(null);
 
-  const [item, setItem] = useState({
-    code: "41.1",
-    designation: "Moulinet 7000",
-    stk0: "10",
-    stk1: "25",
-    casier: "e04",
-    appro: "400",
-    ddestk0: "5",
-    imagesUrl:
-      "https://images.unsplash.com/photo-1582882325601-2f18d4256d3a?q=80&w=1200&auto=format&fit=crop",
-  });
+  // Supprimé l'état 'item' et la fonction clearItem car inutilisés ou incorrects
 
   const keypadRows = [
     ["0", "1", "2"],
@@ -52,16 +43,15 @@ function StockLookupApp() {
         );
         if (result.ok) {
           const myData = await result.json();
-
           setProducts(myData);
-          console.log("Data fetched successfully:", products);
+          console.log("Data fetched successfully:", myData);
         }
       } catch (error) {
         console.error(error);
       }
     };
     getData();
-  }, []);
+  }, []); // 'products' n'est pas une dépendance ici, on logge myData
   function addDigit(d: string) {
     setCode((c) => (c + d).slice(0, 8));
   }
@@ -89,6 +79,7 @@ function StockLookupApp() {
   };
   return (
     <div className="screen">
+      <BackHomeButton />
       <div className="app">
         {/* Top row: label+input+status + keypad (responsive) */}
         <div className="top">
@@ -104,22 +95,34 @@ function StockLookupApp() {
               className={`status ${code ? "ok" : "idle"}`}
               aria-label={code ? "Code saisi" : "Saisir un code"}
               onClick={handleSearch}
+              tabIndex={0}
+              onKeyUp={(e) => {
+                if (e.key === "Enter" || e.key === " ") handleSearch();
+              }}
+              role="button"
             >
               <Check size={18} />
             </div>
           </div>
 
           <div className="keypad" aria-label="Clavier numérique">
-            {keypadRows.map((row, rIdx) => (
-              <div className="keyRow" key={rIdx}>
+            {keypadRows.map((row) => (
+              <div className="keyRow" key={row.join("")}>
+                {" "}
+                {/* clé unique par ligne */}
                 {row.map((k) => (
-                  <button key={k} className="key" onClick={() => addDigit(k)}>
+                  <button
+                    key={k}
+                    className="key"
+                    onClick={() => addDigit(k)}
+                    type="button"
+                  >
                     {k}
                   </button>
                 ))}
               </div>
             ))}
-            <button className="key clear" onClick={clearAll}>
+            <button className="key clear" onClick={clearAll} type="button">
               Effacer
             </button>
           </div>
@@ -136,9 +139,9 @@ function StockLookupApp() {
 
           <div className="cardBody">
             <div className="imageBox">
-              {item.imagesUrl ? (
+              {result?.imagesUrl ? (
                 <img
-                  src={`../../public/images/ImagesRIMSoft/1/${result?.imagesUrl}`}
+                  src={`../../public/images/ImagesRIMSoft/1/${result.imagesUrl}`}
                   alt="visuel"
                 />
               ) : (
@@ -158,46 +161,38 @@ function StockLookupApp() {
                 <React.Fragment key={key}>
                   <span className="fieldLabel">{label}:</span>
                   <input
-                    value={result ? (result as any)[key] : ""}
+                    value={result ? result[key as keyof item] : ""}
                     onChange={(e) => {
-                      if (key === "appro") {
+                      if (key === "appro" && result) {
                         const newValue = e.target.value;
-                        setResult(
-                          result
-                            ? ({ ...result, [key]: newValue } as any)
-                            : null
-                        );
-                        if (result) {
-                          // Récupère l'existant
-                          let all = localStorage.getItem("ddestk0") || "";
-                          const pairs = all
-                            .split("/")
-                            .filter(Boolean)
-                            .map((p) => {
-                              const [c, v] = p.split(";");
-                              return { c, v };
-                            });
-
-                          // Met à jour ou ajoute le code courant
-                          const idx = pairs.findIndex(
-                            (p) => p.c === result.code
-                          );
-                          if (idx >= 0) {
-                            pairs[idx].v = newValue;
-                          } else {
-                            pairs.push({ c: result.code, v: newValue });
-                          }
-
-                          // Reconstruit la chaîne et stocke
-                          const newAll = pairs
-                            .map((p) => `${p.c};${p.v}`)
-                            .join("/");
-                          localStorage.setItem("ddestk0", newAll);
+                        setResult({ ...result, [key]: newValue });
+                        // Récupère l'existant
+                        const all = localStorage.getItem("ddestk0") || "";
+                        const pairs = all
+                          .split("/")
+                          .filter(Boolean)
+                          .map((p) => {
+                            const [c, v] = p.split(";");
+                            return { c, v };
+                          });
+                        // Met à jour ou ajoute le code courant
+                        const idx = pairs.findIndex((p) => p.c === result.code);
+                        if (idx >= 0) {
+                          pairs[idx].v = newValue;
+                        } else {
+                          pairs.push({ c: result.code, v: newValue });
                         }
+                        // Reconstruit la chaîne et stocke
+                        const newAll = pairs
+                          .map((p) => `${p.c};${p.v}`)
+                          .join("/");
+                        localStorage.setItem("ddestk0", newAll);
                       }
                     }}
                     className="fieldInput"
                     readOnly={key !== "appro"}
+                    placeholder={label}
+                    title={label}
                   />
                 </React.Fragment>
               ))}
@@ -226,6 +221,7 @@ function StockLookupApp() {
 
         <div className="actions">
           <button
+            type="button"
             onClick={async () => {
               const initials = prompt("Veuillez entrer vos initiales :");
               if (!initials) return;
@@ -282,4 +278,4 @@ function StockLookupApp() {
     </div>
   );
 }
-export default StockLookupApp;
+export default Stock0Page;

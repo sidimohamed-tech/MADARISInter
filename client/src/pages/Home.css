@@ -1,3 +1,63 @@
+/* Centrage du conteneur principal */
+.home-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #ede3df;
+}
+
+.wave-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+
+.wave-text {
+  text-align: center;
+  font-size: clamp(2.2rem, 8vw, 5.5rem);
+  font-weight: bold;
+  letter-spacing: 0.18em;
+  margin-bottom: 2rem;
+  word-break: break-word;
+}
+
+.wave-text span {
+  display: inline-block;
+  background: linear-gradient(90deg, #111 30%, #ff9800 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (max-width: 600px) {
+  .wave-text {
+    font-size: clamp(1.5rem, 10vw, 3.2rem);
+    margin-bottom: 1.2rem;
+  }
+}
+
+.home-links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+  padding-bottom: 3rem;
+}
+
+.home-link-button {
+  font-size: 1.6rem; /* 20% de moins que 2rem */
+  color: #2a2a2a;
+  text-decoration: underline;
+  font-weight: 600;
+  transition: color 0.2s;
+}
+.home-link-button:hover {
+  color: #4f8cff;
+}
 /* body {
   display: flex;
   justify-content: center;

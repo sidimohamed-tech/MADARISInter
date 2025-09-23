@@ -17,16 +17,23 @@ function Home() {
 
       <div className="home-links">
         <Link to={"/affichage"} className="home-link-button">
-          en cours
+          Stock1
         </Link>
-        <br />
 
-        <Link to="/LivCom" className="home-link-button">
-          Go to LC
+        <br />
+        <Link to="/Stock0Page" className="home-link-button">
+          Stock0
         </Link>
         <br />
-        <Link to="/Traités" className="home-link-button">
-          Go to Traités
+        <Link to="/product-add" className="home-link-button">
+          Images
+        </Link>
+        <br />
+        <Link to="/lecteur-bankily" className="home-link-button">
+          Lecteur Bankily
+        </Link>
+        <Link to="/remove-bg" className="home-link-button">
+          Remove BG
         </Link>
         <br />
       </div>

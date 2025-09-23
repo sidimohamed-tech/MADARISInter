@@ -8,6 +8,13 @@ code	designation	casier	stock0	stock1	appro	imagesUrl
 1.29	Hub USB-C	G29	65	32	15	1.29.png
 1.30	Chargeur Rapide	H30	42	21	11	1.30.png
 ABC-abc-1234	ordinateur	H20	10	15	20	1.32.png1.2	TT	OO	1	2	3	1.2.png
-100.100	carte graphique	H01	1	2	3	100.100.png
+100.100	C	D	2	4	6	100.100.png
 25.25	THEIRE	H02	1	2	3	25.25.png
 1.101	maquette	H03	1	2	3	1.101.png
+1.90	tapis	G20	1	2	3	1.90.png
+1.88	VELO	G19	1	2	3	1.88.png
+1.09	MONTRE	G20	12	12	13	1.09.png
+1.107	A	H	1	2	3	1.107.png
+1.999	lunette	B01	2	4	6	1.999.png
+1.103	CADRE	H02	1	2	4	1.103.png
+2.34	sidahmed	H01	1	2	3	2.34.png

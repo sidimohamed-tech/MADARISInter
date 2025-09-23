@@ -10,12 +10,11 @@ import "./styles/global.css";
 import App from "./App";
 import Home from "./pages/Home";
 import Affichage from "./pages/Affichage";
-import LivCom from "./pages/LivCom";
 import Appro from "./pages/Appro";
-import Traités from "./pages/Traités";
-import Rupture from "./pages/Rupture";
-import ApproDepôts from "./pages/ApproDepôts";
-import ProductCapture from "./pages/ProductCapture";
+import Stock0Page from "./pages/Stock0";
+import ProductAdd from "./pages/ProductAdd";
+import LecteurBankily from "./pages/LecteurBankily";
+import RemoveBg from "./pages/RemoveBg";
 // Import additional components for new routes
 // Try creating these components in the "pages" folder
 
@@ -38,29 +37,27 @@ const router = createBrowserRouter([
         path: "/affichage",
         element: <Affichage />,
       },
-      {
-        path: "/livCom",
-        element: <LivCom />,
-      },
+
       {
         path: "/appro",
         element: <Appro />,
       },
+
       {
-        path: "/traités",
-        element: <Traités />,
+        path: "/Stock0Page",
+        element: <Stock0Page />,
       },
       {
-        path: "/rupture",
-        element: <Rupture />,
+        path: "/product-add",
+        element: <ProductAdd />,
       },
       {
-        path: "/approdepôts",
-        element: <ApproDepôts />,
+        path: "/lecteur-bankily",
+        element: <LecteurBankily />,
       },
       {
-        path: "/product-capture",
-        element: <ProductCapture />,
+        path: "/remove-bg",
+        element: <RemoveBg />,
       },
     ],
   },

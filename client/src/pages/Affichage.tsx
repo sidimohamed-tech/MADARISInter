@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import "./Affichage.css";
 import { useOutletContext } from "react-router";
 import PopoverFormFeedbackExample from "../components/Remarque";
+import { BackHomeButton } from "../components/BackHomeButton";
 interface Product {
   code: string;
   designation: string;
@@ -260,6 +261,7 @@ function Affichage() {
 
   return (
     <div>
+      <BackHomeButton />
       {/* Bouton Valider pour exporter les données */}
       <div style={{ textAlign: "center", margin: "20px 0" }}>
         <button

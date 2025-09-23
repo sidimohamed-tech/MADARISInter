@@ -51,8 +51,12 @@ const parseData = (data: string): Product[] => {
 const saveReports = async (req: Request, res: Response) => {
   try {
     const { fileName, content } = req.body;
-
-    const reportsDir = path.join(__dirname, "../client/public/rapport");
+    console.log("fileName reçu:", fileName);
+    if (!fileName || typeof fileName !== "string") {
+      res.status(400).json({ error: "fileName manquant ou invalide" });
+      return;
+    }
+    const reportsDir = path.join(__dirname, "../../../client/public/rapport");
     await fs.mkdir(reportsDir, { recursive: true });
 
     // Sauvegarde le rapport dans un fichier
