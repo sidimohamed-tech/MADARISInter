@@ -1,15 +1,16 @@
 import React, { useState, useRef } from "react";
 import { removeBackground } from "@imgly/background-removal";
 import { BackHomeButton } from "../components/BackHomeButton";
+
 export default function ProductEditor() {
-  const [image, setImage] = useState(null);
-  const [processed, setProcessed] = useState(null);
+  const [image, setImage] = useState<File | null>(null);
+  const [processed, setProcessed] = useState<string | null>(null);
   const [details, setDetails] = useState("");
   const [productCode, setProductCode] = useState("");
-  const canvasRef = useRef(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  const handleImageUpload = (e) => {
-    const file = e.target.files[0];
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
     if (file) {
       setImage(file);
       setProcessed(null);
@@ -20,39 +21,93 @@ export default function ProductEditor() {
     if (!image) return;
 
     try {
-      const result = await removeBackground(image, {
-        model: "medium",
-      });
-
+      const result = await removeBackground(image, { model: "medium" });
       const url = URL.createObjectURL(result);
       setProcessed(url);
 
       const img = new Image();
       img.src = url;
       img.onload = () => {
+        const tempCanvas = document.createElement("canvas");
+        tempCanvas.width = img.width;
+        tempCanvas.height = img.height;
+        const tempCtx = tempCanvas.getContext("2d");
+        if (!tempCtx) return;
+        tempCtx.drawImage(img, 0, 0);
+
+        // Analyse pixels visibles pour trouver la bounding box
+        const imageData = tempCtx.getImageData(0, 0, img.width, img.height);
+        const data = imageData.data;
+        let minX = img.width,
+          minY = img.height,
+          maxX = 0,
+          maxY = 0;
+        for (let y = 0; y < img.height; y++) {
+          for (let x = 0; x < img.width; x++) {
+            const a = data[(y * img.width + x) * 4 + 3];
+            if (a > 10) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+
+        if (maxX <= minX || maxY <= minY) {
+          alert("Aucun produit détecté.");
+          return;
+        }
+
+        // Marge autour
+        const MARGIN = 10;
+        let padMinX = Math.max(0, minX - MARGIN);
+        let padMinY = Math.max(0, minY - MARGIN);
+        let padMaxX = Math.min(img.width - 1, maxX + MARGIN);
+        let padMaxY = Math.min(img.height - 1, maxY + MARGIN);
+
+        let cropW = padMaxX - padMinX + 1;
+        let cropH = padMaxY - padMinY + 1;
+
+        // Si l’objet touche un bord → padding transparent
+        const missingLeft = Math.max(0, MARGIN - (minX - padMinX));
+        const missingTop = Math.max(0, MARGIN - (minY - padMinY));
+        const missingRight = Math.max(0, MARGIN - (padMaxX - maxX));
+        const missingBottom = Math.max(0, MARGIN - (padMaxY - maxY));
+
+        const finalW = cropW + missingLeft + missingRight;
+        const finalH = cropH + missingTop + missingBottom;
+
+        // Canvas final
         const canvas = canvasRef.current;
+        if (!canvas) return;
         const ctx = canvas.getContext("2d");
+        if (!ctx) return;
 
-        // Taille du canvas = image
-        canvas.width = img.width;
-        canvas.height = img.height;
+        canvas.width = finalW;
+        canvas.height = finalH;
+        ctx.clearRect(0, 0, finalW, finalH);
 
-        // Dessiner l'image
-        ctx.drawImage(img, 0, 0);
+        ctx.drawImage(
+          img,
+          padMinX,
+          padMinY,
+          cropW,
+          cropH,
+          missingLeft,
+          missingTop,
+          cropW,
+          cropH
+        );
 
-        // Dessiner le texte si présent
+        // Texte optionnel
         if (details) {
-          const fontSize = Math.floor(img.width * 0.08); // texte plus grand (8% largeur)
+          const fontSize = Math.floor(finalW * 0.08);
           ctx.font = `${fontSize}px Arial`;
           ctx.fillStyle = "red";
           ctx.textBaseline = "top";
           ctx.textAlign = "center";
-
-          // Position : centré en haut (comme les cheveux)
-          const x = img.width / 2;
-          const y = 10;
-
-          ctx.fillText(details, x, y);
+          ctx.fillText(details, finalW / 2, 10);
         }
       };
     } catch (err) {
@@ -63,6 +118,7 @@ export default function ProductEditor() {
 
   const downloadImage = () => {
     const canvas = canvasRef.current;
+    if (!canvas) return;
     const link = document.createElement("a");
     const fileName = productCode ? `${productCode}.png` : "produit.png";
     link.download = fileName;
@@ -76,7 +132,14 @@ export default function ProductEditor() {
       <h1 className="text-xl font-bold mb-4">Éditeur produit (offline)</h1>
 
       {/* Upload */}
-      <input type="file" accept="image/*" onChange={handleImageUpload} />
+      <label htmlFor="file-upload">Image produit :</label>
+      <input
+        id="file-upload"
+        type="file"
+        accept="image/*"
+        onChange={handleImageUpload}
+        title="Choisir une image"
+      />
 
       <button
         type="button"
@@ -111,9 +174,10 @@ export default function ProductEditor() {
         <div className="mt-6">
           {/* Aperçu 200x200px */}
           <div
+            className="removebg-preview"
             style={{
-              width: 200,
-              height: 200,
+              width: 100,
+              height: 100,
               overflow: "hidden",
               border: "1px solid #ccc",
               display: "flex",
@@ -123,15 +187,15 @@ export default function ProductEditor() {
           >
             <canvas
               ref={canvasRef}
-              className="border"
+              className="removebg-canvas"
               style={{
-                width: 200,
-                height: 200,
+                width: 100,
+                height: 100,
                 objectFit: "contain",
                 display: "block",
               }}
-              width={200}
-              height={200}
+              width={100}
+              height={100}
             />
           </div>
 

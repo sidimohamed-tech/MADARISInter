@@ -7,22 +7,18 @@ import { RouterProvider, createBrowserRouter } from "react-router";
 import "./styles/global.css";
 
 // Import the main app component
-import App from "./App";
-import Home from "./pages/Home";
 import Affichage from "./pages/Affichage";
 import Appro from "./pages/Appro";
-import Stock0Page from "./pages/Stock0";
-import ProductAdd from "./pages/ProductAdd";
-import LecteurBankily from "./pages/LecteurBankily";
-import RemoveBg from "./pages/RemoveBg";
 import CartPage from "./pages/CartPage";
+import Home from "./pages/Home";
+import LecteurBankily from "./pages/LecteurBankily";
+import ProductAdd from "./pages/ProductAdd";
+import RemoveBg from "./pages/RemoveBg";
+import Stock0Page from "./pages/Stock0";
+import App from "./App";
+import AlertesPage from "./pages/AlertesPage";
 // Import additional components for new routes
 // Try creating these components in the "pages" folder
-
-// import About from "./pages/About";
-// import Contact from "./pages/Contact";
-
-/* ************************************************************************* */
 
 // Create router configuration with routes
 // You can add more routes as you build out your app!
@@ -63,6 +59,10 @@ const router = createBrowserRouter([
       {
         path: "/cart",
         element: <CartPage />,
+      },
+      {
+        path: "/alertes",
+        element: <AlertesPage />,
       },
     ],
   },

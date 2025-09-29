@@ -36,6 +36,13 @@ function Home() {
           Remove BG
         </Link>
         <br />
+        <Link
+          to="/alertes"
+          className="home-link-button"
+          style={{ color: "#d32f2f", fontWeight: "bold" }}
+        >
+          Alertes Stock Faible
+        </Link>
       </div>
     </div>
   );

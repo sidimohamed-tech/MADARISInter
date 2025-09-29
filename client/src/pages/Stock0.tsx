@@ -5,7 +5,7 @@ import "./Stk0.css";
 import BarcodeScan from "../components/Barcode";
 import { BackHomeButton } from "../components/BackHomeButton";
 import { addToCart, cartCount } from "../utils/cart"; // NEW
-import { Link } from "react-router-dom"; // NEW
+import { Link } from "react-router"; // NEW
 
 interface item {
   code: string;
@@ -121,18 +121,24 @@ function Stock0Page() {
               className="codeInput"
               placeholder="00.0"
             />
-            <div
+            <button
+              type="button"
               className={`status ${code ? "ok" : "idle"}`}
               aria-label={code ? "Code saisi" : "Saisir un code"}
               onClick={handleSearch}
-              tabIndex={0}
               onKeyUp={(e) => {
                 if (e.key === "Enter" || e.key === " ") handleSearch();
               }}
-              role="button"
+              style={{
+                background: "none",
+                border: "none",
+                padding: 0,
+                margin: 0,
+                cursor: "pointer",
+              }}
             >
               <Check size={18} />
-            </div>
+            </button>
           </div>
 
           <div className="keypad" aria-label="Clavier numérique">

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { BackHomeButton } from "../components/BackHomeButton";
 import { loadCart, removeFromCart, setQty, clearCart } from "../utils/cart";
 import type { CartItem } from "../utils/cart";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router";
 
 export default function CartPage() {
   const [items, setItems] = useState<CartItem[]>([]);

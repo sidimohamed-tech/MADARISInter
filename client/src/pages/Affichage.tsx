@@ -158,6 +158,7 @@ function Affichage() {
             data: allData,
             dateStr,
             timeStr,
+            fileName: `${dateStr}_${timeStr}_report.json`,
           }),
         }
       );

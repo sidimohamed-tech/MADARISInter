@@ -1,7 +1,7 @@
-import { log } from "console";
+import { log } from "node:console";
 import type { Request, Response } from "express";
-import { promises as fs } from "fs";
-import path from "path";
+import { promises as fs } from "node:fs";
+import path from "node:path";
 
 // Interface pour les produits (identique à votre version)
 interface Product {
@@ -50,17 +50,38 @@ const parseData = (data: string): Product[] => {
  */
 const saveReports = async (req: Request, res: Response) => {
   try {
-    const { fileName, content } = req.body;
-    console.log("fileName reçu:", fileName);
+    const { fileName, data } = req.body;
+    console.log("fileName reçu:", req.body);
+    // Ajoute des logs pour diagnostiquer saveReports
+
+    // Vérifie les valeurs de fileName et content
     if (!fileName || typeof fileName !== "string") {
+      console.error("fileName manquant ou invalide:", fileName);
       res.status(400).json({ error: "fileName manquant ou invalide" });
+      return;
+    }
+    if (!data || typeof data !== "string") {
+      console.error("data manquant ou invalide:", data);
+      res.status(400).json({ error: "data manquant ou invalide" });
       return;
     }
     const reportsDir = path.join(__dirname, "../../../client/public/rapport");
     await fs.mkdir(reportsDir, { recursive: true });
 
+    // Génère un fileName par défaut si manquant
+    const generatedFileName =
+      fileName || `rapport_${req.body.dateStr}_${req.body.timeStr}.txt`;
+
     // Sauvegarde le rapport dans un fichier
-    await fs.writeFile(path.join(reportsDir, fileName), content);
+    try {
+      await fs.writeFile(path.join(reportsDir, generatedFileName), data);
+    } catch (writeError) {
+      console.error("Erreur lors de la sauvegarde du fichier:", writeError);
+      res
+        .status(500)
+        .json({ error: "Erreur lors de la sauvegarde du fichier" });
+      return;
+    }
 
     res.status(200).json({ success: true });
   } catch (error) {
