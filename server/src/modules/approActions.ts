@@ -50,33 +50,50 @@ const parseData = (data: string): Product[] => {
  */
 const saveReports = async (req: Request, res: Response) => {
   try {
-    const { fileName, data } = req.body;
-    console.log("fileName reçu:", req.body);
-    // Ajoute des logs pour diagnostiquer saveReports
+    const { fileName, data, userName } = req.body;
+    console.log("Corps de la requête reçu :", req.body);
 
-    // Vérifie les valeurs de fileName et content
+    // Vérifie les valeurs de fileName et data
     if (!fileName || typeof fileName !== "string") {
-      console.error("fileName manquant ou invalide:", fileName);
+      console.error("fileName manquant ou invalide :", fileName);
       res.status(400).json({ error: "fileName manquant ou invalide" });
       return;
     }
+
     if (!data || typeof data !== "string") {
-      console.error("data manquant ou invalide:", data);
+      console.error("data manquant ou invalide :", data);
       res.status(400).json({ error: "data manquant ou invalide" });
       return;
     }
+
     const reportsDir = path.join(__dirname, "../../../client/public/rapport");
     await fs.mkdir(reportsDir, { recursive: true });
 
-    // Génère un fileName par défaut si manquant
-    const generatedFileName =
-      fileName || `rapport_${req.body.dateStr}_${req.body.timeStr}.txt`;
+    // Génère un nom de fichier basé sur la clé, la date et l'heure
+    const parsedData = JSON.parse(data); // Parse les données JSON
+    const keys = Object.keys(parsedData.data);
+    const primaryKey = keys.length > 0 ? keys[0] : "rapport";
+    const generatedFileName = `${primaryKey}_${req.body.dateStr}_${req.body.timeStr}.txt`;
 
-    // Sauvegarde le rapport dans un fichier
+    // Sauvegarde le rapport dans un fichier texte
     try {
-      await fs.writeFile(path.join(reportsDir, generatedFileName), data);
+      let formattedData = "";
+
+      // Convertit les données en texte lisible sans répétition
+      for (const [key, value] of Object.entries(parsedData.data)) {
+        const cleanedValue =
+          typeof value === "string"
+            ? value.replace(new RegExp(`^${key} par .*?:\s*`), "")
+            : value;
+        formattedData += `${key} validé par ${userName || "inconnu"}: ${cleanedValue}\n`;
+      }
+
+      await fs.writeFile(
+        path.join(reportsDir, generatedFileName),
+        formattedData,
+      );
     } catch (writeError) {
-      console.error("Erreur lors de la sauvegarde du fichier:", writeError);
+      console.error("Erreur lors de la sauvegarde du fichier :", writeError);
       res
         .status(500)
         .json({ error: "Erreur lors de la sauvegarde du fichier" });
@@ -85,7 +102,7 @@ const saveReports = async (req: Request, res: Response) => {
 
     res.status(200).json({ success: true });
   } catch (error) {
-    console.error("Erreur sauvegarde rapport:", error);
+    console.error("Erreur sauvegarde rapport :", error);
     res.status(500).json({ error: "Erreur serveur" });
   }
 };

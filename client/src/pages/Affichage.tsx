@@ -27,7 +27,7 @@ function Affichage() {
     approDepotsList,
     setApproDepotsList,
   } = useOutletContext();
-
+  const [TheName, setTheName] = useState("");
   // États pour stocker toutes les valeurs d'inputs
   const [inputValues, setInputValues] = useState<{
     casier: Record<string, string>;
@@ -108,7 +108,14 @@ function Affichage() {
         alert("Aucune donnée à exporter !");
         return;
       }
-      const userName = prompt("Veuillez entrer votre nom :");
+
+      const userName = prompt("Veuillez entrer vos initiales :");
+      if (!userName || userName.trim() === "") {
+        alert("Les initiales sont obligatoires pour valider le rapport.");
+        return;
+      }
+
+      setTheName(userName.trim());
 
       const keys = [
         "Ncasier",
@@ -129,7 +136,6 @@ function Affichage() {
         .toString()
         .padStart(2, "0")}`;
 
-      // Créer un objet avec toutes les données
       const allData = {
         metadata: {
           exportDate: new Date().toISOString(),
@@ -142,11 +148,10 @@ function Affichage() {
         const data = localStorage.getItem(key);
 
         if (data) {
-          allData.data[key] = `${key} par ${userName}: ${data}`;
+          allData.data[key] = `${key} par ${TheName}: ${data}`;
         }
       }
 
-      // Envoyer les données au serveur pour sauvegarde
       const response = await fetch(
         `${import.meta.env.VITE_API_URL}/api/save-reports`,
         {
@@ -155,10 +160,11 @@ function Affichage() {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            data: allData,
+            data: JSON.stringify(allData),
             dateStr,
             timeStr,
             fileName: `${dateStr}_${timeStr}_report.json`,
+            userName: TheName,
           }),
         }
       );

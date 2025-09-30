@@ -1,3 +1,0 @@
-PANIER valide par ghr
-1.30;Chargeur Rapide;qty=1;casier=H30;stock0=42;stock1=21;appro=11
-1.29;Hub USB-C;qty=1;casier=G29;stock0=65;stock1=32;appro=15
