@@ -115,8 +115,6 @@ function Affichage() {
         return;
       }
 
-      setTheName(userName.trim());
-
       const keys = [
         "Ncasier",
         "Nstk0",
@@ -136,45 +134,47 @@ function Affichage() {
         .toString()
         .padStart(2, "0")}`;
 
-      const allData = {
-        metadata: {
-          exportDate: new Date().toISOString(),
-          appVersion: "1.0",
-        },
-        data: {} as Record<string, string>,
-      };
-
       for (const key of keys) {
         const data = localStorage.getItem(key);
 
         if (data) {
-          allData.data[key] = `${key} par ${TheName}: ${data}`;
+          const reportData = {
+            metadata: {
+              exportDate: new Date().toISOString(),
+              appVersion: "1.0",
+            },
+            data: data, // Envoie uniquement les données spécifiques à la clé
+          };
+
+          console.log("Données envoyées pour la clé:", key, reportData); // Ajout de logs pour vérifier les données
+
+          const response = await fetch(
+            `${import.meta.env.VITE_API_URL}/api/save-reports`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                data: JSON.stringify(reportData),
+                dateStr,
+                timeStr,
+                fileName: `${key}_${dateStr}_${timeStr}.txt`,
+                userName: userName.trim(),
+              }),
+            }
+          );
+
+          if (!response.ok) {
+            throw new Error(
+              `Erreur lors de la sauvegarde du rapport pour ${key}`
+            );
+          }
         }
       }
 
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/api/save-reports`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            data: JSON.stringify(allData),
-            dateStr,
-            timeStr,
-            fileName: `${dateStr}_${timeStr}_report.json`,
-            userName: TheName,
-          }),
-        }
-      );
-
-      if (response.ok) {
-        alert("Rapports sauvegardés avec succès !");
-        localStorage.clear();
-      } else {
-        throw new Error("Erreur lors de la sauvegarde");
-      }
+      alert("Tous les rapports ont été sauvegardés avec succès !");
+      localStorage.clear();
     } catch (error) {
       console.error("Erreur:", error);
       alert("Une erreur est survenue lors de la sauvegarde");
@@ -270,20 +270,11 @@ function Affichage() {
     <div>
       <BackHomeButton />
       {/* Bouton Valider pour exporter les données */}
-      <div style={{ textAlign: "center", margin: "20px 0" }}>
+      <div className="export-button-container">
         <button
           type="button"
-          className="glow-on-hover"
+          className="glow-on-hover export-button"
           onClick={handleExportToFiles}
-          style={{
-            padding: "10px 20px",
-            backgroundColor: "#4CAF50",
-            color: "white",
-            border: "none",
-            borderRadius: "4px",
-            cursor: "pointer",
-            fontSize: "16px",
-          }}
         >
           Valider et Exporter
         </button>

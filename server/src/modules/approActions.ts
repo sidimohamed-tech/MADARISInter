@@ -69,34 +69,55 @@ const saveReports = async (req: Request, res: Response) => {
     const reportsDir = path.join(__dirname, "../../../client/public/rapport");
     await fs.mkdir(reportsDir, { recursive: true });
 
-    // Génère un nom de fichier basé sur la clé, la date et l'heure
     const parsedData = JSON.parse(data); // Parse les données JSON
-    const keys = Object.keys(parsedData.data);
-    const primaryKey = keys.length > 0 ? keys[0] : "rapport";
-    const generatedFileName = `${primaryKey}_${req.body.dateStr}_${req.body.timeStr}.txt`;
 
-    // Sauvegarde le rapport dans un fichier texte
+    // Vérifie si les données sont une chaîne ou un tableau
+    let reportEntries: { key: string; value: string }[]; // Ajout du type explicite
+    if (typeof parsedData.data === "string") {
+      reportEntries = [
+        {
+          key: fileName.split("_")[0], // Utilise le nom de fichier pour la clé
+          value: parsedData.data,
+        },
+      ];
+    } else if (Array.isArray(parsedData.data)) {
+      reportEntries = parsedData.data.map((item: string, index: number) => ({
+        key: `${fileName.split("_")[0]}_${index}`,
+        value: item,
+      }));
+    } else {
+      console.error("Format de données inattendu :", parsedData.data);
+      res.status(400).json({ error: "Format de données inattendu" });
+      return;
+    }
+
+    console.log(
+      "Traitement des données corrigé pour chaque clé :",
+      reportEntries,
+    ); // Log pour vérifier les données traitées
+
     try {
-      let formattedData = "";
+      for (const { key, value } of reportEntries) {
+        const generatedFileName = `${key}_${req.body.dateStr}_${req.body.timeStr}.txt`;
+        const formattedData = `${key} validé par ${userName}: ${value}`;
 
-      // Convertit les données en texte lisible sans répétition
-      for (const [key, value] of Object.entries(parsedData.data)) {
-        const cleanedValue =
-          typeof value === "string"
-            ? value.replace(new RegExp(`^${key} par .*?:\s*`), "")
-            : value;
-        formattedData += `${key} validé par ${userName || "inconnu"}: ${cleanedValue}\n`;
+        console.log(
+          "Création du fichier :",
+          generatedFileName,
+          "avec les données :",
+          formattedData,
+        ); // Log pour chaque fichier
+
+        await fs.writeFile(
+          path.join(reportsDir, generatedFileName),
+          formattedData,
+        );
       }
-
-      await fs.writeFile(
-        path.join(reportsDir, generatedFileName),
-        formattedData,
-      );
     } catch (writeError) {
-      console.error("Erreur lors de la sauvegarde du fichier :", writeError);
+      console.error("Erreur lors de la sauvegarde des fichiers :", writeError);
       res
         .status(500)
-        .json({ error: "Erreur lors de la sauvegarde du fichier" });
+        .json({ error: "Erreur lors de la sauvegarde des fichiers" });
       return;
     }
 
