@@ -148,8 +148,41 @@ const fetchData = async (req: Request, res: Response) => {
   }
 };
 
+/**
+ * Fonction pour sauvegarder les rapports de panier
+ */
+const saveReportCart = async (req: Request, res: Response) => {
+  try {
+    const { fileName, content } = req.body;
+
+    if (!fileName || typeof fileName !== "string") {
+      res.status(400).json({ error: "Nom de fichier manquant ou invalide." });
+      return;
+    }
+
+    if (!content || typeof content !== "string") {
+      res.status(400).json({ error: "Contenu manquant ou invalide." });
+      return;
+    }
+
+    const reportsDir = path.join(__dirname, "../../../client/public/rapport");
+    await fs.mkdir(reportsDir, { recursive: true });
+
+    const filePath = path.join(reportsDir, fileName);
+    await fs.writeFile(filePath, content);
+
+    res.status(200).json({ message: "Rapport sauvegardé avec succès." });
+  } catch (error) {
+    console.error("Erreur lors de la sauvegarde du rapport :", error);
+    res
+      .status(500)
+      .json({ error: "Erreur serveur lors de la sauvegarde du rapport." });
+  }
+};
+
 // Export dans le même style que votre code original
 export default {
   fetchData,
   saveReports,
+  saveReportCart,
 };

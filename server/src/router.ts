@@ -18,6 +18,7 @@ router.post("/api/items", itemActions.add);
 router.get("/api/appro", approActions.fetchData);
 router.post("/api/save-reports", approActions.saveReports);
 router.post("/api/telegram-alert", AlertesActions.sendAlert);
+router.post("/api/save-cart-report", approActions.saveReportCart);
 
 /* ************************************************************************* */
 

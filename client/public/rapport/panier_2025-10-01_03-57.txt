@@ -1,0 +1,2 @@
+ aze
+1.27;Clavier Rétroéclairé;qty=1;casier=E27;stock0=38;stock1=1;appro=9

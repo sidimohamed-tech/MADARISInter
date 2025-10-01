@@ -40,20 +40,22 @@ function Affichage() {
   }>(() => {
     const loadFromStorage = (key: string) => {
       const saved = localStorage.getItem(key);
+      console.log(`Chargement des données pour la clé ${key}:`, saved); // Log des données chargées
       if (!saved) return {};
-      return saved.split("/").reduce((acc, pair) => {
+      return saved.split("/").reduce<Record<string, string>>((acc, pair) => {
         const [code, value] = pair.split(";");
-        return { ...acc, [code]: value };
+        acc[code] = value; // Utilisation directe de l'accumulateur pour éviter les spreads
+        return acc;
       }, {});
     };
 
     return {
-      casier: loadFromStorage("casierValues"),
+      casier: loadFromStorage("Ncasier"), // Correction de la clé pour casier
       stk0: loadFromStorage("Nstk0"),
-      stk1: loadFromStorage("stk1Values"),
-      appro: loadFromStorage("approValues"),
+      stk1: loadFromStorage("Nstk1"),
+      appro: loadFromStorage("appro"),
       depôt: loadFromStorage("depôtValues"),
-      rupture: loadFromStorage("ruptureValues"),
+      rupture: loadFromStorage("rupture"),
       partiel: loadFromStorage("partielValues"),
     };
   });
@@ -96,6 +98,10 @@ function Affichage() {
           ? type
           : `N${type}`;
       localStorage.setItem(storageKey, storageString);
+      console.log(
+        `Données sauvegardées pour la clé ${storageKey}:`,
+        storageString
+      ); // Log des données sauvegardées
 
       return newValues;
     });
@@ -175,6 +181,7 @@ function Affichage() {
 
       alert("Tous les rapports ont été sauvegardés avec succès !");
       localStorage.clear();
+      window.location.reload(); // Recharge la page une fois le localStorage vidé
     } catch (error) {
       console.error("Erreur:", error);
       alert("Une erreur est survenue lors de la sauvegarde");
@@ -213,7 +220,7 @@ function Affichage() {
         },
         body: JSON.stringify({ productCode }),
       });
-      const result = await response.json();
+      await response.json();
     } catch (error) {
       console.error("Erreur:", error);
     }
@@ -228,7 +235,7 @@ function Affichage() {
         },
         body: JSON.stringify({ productCode }),
       });
-      const result = await response.json();
+      await response.json();
     } catch (error) {
       console.error("Erreur:", error);
     }
@@ -265,6 +272,10 @@ function Affichage() {
       handleInputChange("depôt", productCode, "false");
     }
   };
+
+  useEffect(() => {
+    console.log("Valeurs initiales de inputValues:", inputValues); // Log des valeurs initiales
+  }, [inputValues]);
 
   return (
     <div>

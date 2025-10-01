@@ -22,27 +22,18 @@ function Home() {
 
         <br />
         <Link to="/Stock0Page" className="home-link-button">
-          Stock0
+          Stock0 et ventes
         </Link>
         <br />
         <Link to="/product-add" className="home-link-button">
-          Images
+          ajout d'Images
         </Link>
         <br />
-        <Link to="/lecteur-bankily" className="home-link-button">
-          Lecteur Bankily
-        </Link>
+
         <Link to="/remove-bg" className="home-link-button">
           Remove BG
         </Link>
         <br />
-        <Link
-          to="/alertes"
-          className="home-link-button"
-          style={{ color: "#d32f2f", fontWeight: "bold" }}
-        >
-          Alertes Stock Faible
-        </Link>
       </div>
     </div>
   );

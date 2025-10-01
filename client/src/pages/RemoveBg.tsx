@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import { useState, useRef } from "react";
 import { removeBackground } from "@imgly/background-removal";
 import { BackHomeButton } from "../components/BackHomeButton";
 

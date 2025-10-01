@@ -32,7 +32,7 @@ export default function CartPage() {
           i.appro ?? ""
         }`
     );
-    const body = ` ${nom}\n${lines.join("\n")}`;
+    const body = `panier validé par ${nom}\n${lines.join("\n")}`;
 
     // Nom de fichier
     const now = new Date();
@@ -43,17 +43,31 @@ export default function CartPage() {
       now.getMinutes()
     )}.txt`;
 
-    // POST au backend
-    await fetch(`${import.meta.env.VITE_API_URL}/api/save-reports`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ fileName, content: body }),
-    });
+    try {
+      // POST au backend
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/api/save-cart-report`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ fileName, content: body }),
+        }
+      );
 
-    clearCart();
-    refresh();
-    alert("Panier validé et envoyé !");
-    navigate("/"); // retour à l'accueil (ajuste si besoin)
+      if (!response.ok) {
+        throw new Error("Erreur lors de l'envoi du rapport.");
+      }
+
+      clearCart();
+      refresh();
+      alert("Panier validé et envoyé !");
+      navigate("/"); // retour à l'accueil (ajuste si besoin)
+    } catch (error) {
+      console.error("Erreur lors de la validation du panier :", error);
+      alert(
+        "Une erreur est survenue lors de l'envoi du rapport. Veuillez réessayer."
+      );
+    }
   }
 
   return (
